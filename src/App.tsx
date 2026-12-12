@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DrawingCanvas } from './components/DrawingCanvas';
 import { FeedbackCompare } from './components/FeedbackCompare';
+import { GuideGenerator } from './components/GuideGenerator';
 import { GuideRecorder } from './components/GuideRecorder';
 import { GuideStudio } from './components/GuideStudio';
 import { HomePath } from './components/HomePath';
@@ -38,6 +39,7 @@ type Screen =
   | { name: 'guides' }
   | { name: 'guide-studio'; guide: SubjectGuide }
   | { name: 'guide-recorder' }
+  | { name: 'guide-generator' }
   | { name: 'demo'; lesson: Lesson }
   | { name: 'canvas'; lesson: Lesson; attemptNumber: number }
   | { name: 'paper'; lesson: Lesson; attemptNumber: number }
@@ -197,6 +199,20 @@ export function App() {
         onBack={() => setScreen({ name: 'home' })}
         onSelectGuide={(guide) => setScreen({ name: 'guide-studio', guide })}
         onOpenRecorder={() => setScreen({ name: 'guide-recorder' })}
+        onOpenGenerator={() => setScreen({ name: 'guide-generator' })}
+      />
+    );
+  }
+
+  if (screen.name === 'guide-generator') {
+    return (
+      <GuideGenerator
+        onBack={() => setScreen({ name: 'guides' })}
+        onSaveGuide={(guide) => {
+          const updated = saveCustomGuide(guide);
+          setCustomGuides(updated);
+          setScreen({ name: 'guide-studio', guide });
+        }}
       />
     );
   }

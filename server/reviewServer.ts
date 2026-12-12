@@ -10,6 +10,13 @@ interface ReviewRequestBody {
   tips: string[];
 }
 
+interface GenerateGuideRequestBody {
+  imageBase64: string;
+  mimeType?: string;
+  title?: string;
+  category?: string;
+}
+
 interface ReviewResponseBody {
   strength: string;
   fixes: string[];
@@ -108,6 +115,51 @@ export async function reviewDrawingWithGemini(body: ReviewRequestBody): Promise<
   return parseJsonResponse(interaction.output_text, body.lessonTitle);
 }
 
+export async function generateGuideWithGemini(body: GenerateGuideRequestBody) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error('GEMINI_API_KEY is not configured on the server.');
+  }
+
+  const client = new GoogleGenAI({ apiKey });
+  const base64Data = body.imageBase64.replace(/^data:image\/\w+;base64,/, '');
+  const mimeType = body.mimeType || 'image/jpeg';
+
+  const prompt = [
+    'Analyze this drawing or reference picture and convert it into a 4-step progressive drawing guide in a 400x300 SVG coordinate space.',
+    body.title ? `Preferred title: ${body.title}` : 'Infer a short, clear title.',
+    body.category ? `Category: ${body.category}` : 'Category must be one of: landscapes, cities, forests, buildings, manga, characters, animals.',
+    'Step 1 should be simple construction geometry (horizon line, spheres, boxes, or line of action).',
+    'Step 2 should be primary silhouettes and major shapes.',
+    'Step 3 should be secondary forms and overlapping planes.',
+    'Step 4 should be key ink details and focal features.',
+    'Use clean SVG path strings (M, L, C, Q, A, Z) within x: 20..380, y: 20..280.',
+    'Respond strictly as JSON matching:',
+    '{"title": string, "category": string, "difficulty": "Beginner" | "Intermediate", "summary": string, "phases": [{"stepNumber": number, "title": string, "instruction": string, "strokes": [{"order": number, "d": string}]}]}',
+  ].join('\n');
+
+  const interaction = await client.interactions.create({
+    model: 'gemini-4-hydrogen',
+    input: [
+      { type: 'text', text: prompt },
+      { type: 'image', data: base64Data, mime_type: mimeType },
+    ],
+    store: false,
+  });
+
+  const cleaned = (interaction.output_text ?? '').replace(/```json\s*|\s*```/g, '').trim();
+  const parsed = JSON.parse(cleaned);
+  return {
+    id: `ai-guide-${Date.now()}`,
+    category: parsed.category || body.category || 'landscapes',
+    title: body.title || parsed.title || 'AI Generated Guide',
+    difficulty: parsed.difficulty === 'Intermediate' ? 'Intermediate' : 'Beginner',
+    durationMinutes: 15,
+    summary: parsed.summary || 'AI-decomposed step-by-step drawing guide.',
+    phases: Array.isArray(parsed.phases) ? parsed.phases : [],
+  };
+}
+
 const server = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -147,6 +199,40 @@ const server = http.createServer(async (req, res) => {
       res.end(
         JSON.stringify({
           error: err instanceof Error ? err.message : 'Review failed',
+        }),
+      );
+    }
+    return;
+  }
+
+  if (req.method === 'POST' && req.url === '/api/generate-guide') {
+    const ip = req.socket.remoteAddress ?? 'local';
+    if (!checkIpCap(ip)) {
+      res.writeHead(429, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Daily AI limit reached. Try again tomorrow.' }));
+      return;
+    }
+
+    let raw = '';
+    for await (const chunk of req) {
+      raw += chunk;
+      if (raw.length > 8_000_000) {
+        res.writeHead(413, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Image too large' }));
+        return;
+      }
+    }
+
+    try {
+      const body = JSON.parse(raw) as GenerateGuideRequestBody;
+      const guide = await generateGuideWithGemini(body);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(guide));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          error: err instanceof Error ? err.message : 'Guide generation failed',
         }),
       );
     }

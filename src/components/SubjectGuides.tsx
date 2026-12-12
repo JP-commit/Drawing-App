@@ -8,6 +8,7 @@ interface SubjectGuidesProps {
   onBack: () => void;
   onSelectGuide: (guide: SubjectGuide) => void;
   onOpenRecorder: () => void;
+  onOpenGenerator: () => void;
 }
 
 export function SubjectGuides({
@@ -15,6 +16,7 @@ export function SubjectGuides({
   onBack,
   onSelectGuide,
   onOpenRecorder,
+  onOpenGenerator,
 }: SubjectGuidesProps) {
   const [category, setCategory] = useState<GuideCategory | 'all'>('all');
 
@@ -37,14 +39,24 @@ export function SubjectGuides({
             <span>Curriculum</span>
           </button>
 
-          <button
-            type="button"
-            onClick={onOpenRecorder}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1D5BD6] hover:bg-[#1648B0] text-white text-xs font-medium cursor-pointer transition-colors"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Record guide</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenGenerator}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#1D5BD6]/35 bg-[#EBF1FC] hover:bg-[#DCE7FA] text-[#1D5BD6] text-xs font-medium cursor-pointer transition-colors"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>From picture</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenRecorder}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1D5BD6] hover:bg-[#1648B0] text-white text-xs font-medium cursor-pointer transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Record guide</span>
+            </button>
+          </div>
         </div>
       </header>
 
