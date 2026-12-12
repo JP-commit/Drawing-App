@@ -1,14 +1,20 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Pencil, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Camera, Pencil, RotateCcw } from 'lucide-react';
 import type { Lesson } from '../types/lesson';
 
 interface LessonDemoProps {
   lesson: Lesson;
   onBack: () => void;
   onStartPractice: () => void;
+  onStartPaperUpload: () => void;
 }
 
-export function LessonDemo({ lesson, onBack, onStartPractice }: LessonDemoProps) {
+export function LessonDemo({
+  lesson,
+  onBack,
+  onStartPractice,
+  onStartPaperUpload,
+}: LessonDemoProps) {
   const [activeStep, setActiveStep] = useState(0);
   const [playKey, setPlayKey] = useState(0);
 
@@ -161,7 +167,7 @@ export function LessonDemo({ lesson, onBack, onStartPractice }: LessonDemoProps)
           </ul>
         </div>
 
-        <div className="pb-4">
+        <div className="pb-4 flex flex-col sm:flex-row gap-3">
           <button
             type="button"
             onClick={onStartPractice}
@@ -169,6 +175,15 @@ export function LessonDemo({ lesson, onBack, onStartPractice }: LessonDemoProps)
           >
             <Pencil className="w-4 h-4" />
             <span>Practise on canvas</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onStartPaperUpload}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white border border-[#181A1F]/15 hover:bg-[#F8F9FA] text-[#181A1F] text-sm font-medium transition-colors cursor-pointer"
+          >
+            <Camera className="w-4 h-4" />
+            <span>Upload paper drawing</span>
           </button>
         </div>
       </main>

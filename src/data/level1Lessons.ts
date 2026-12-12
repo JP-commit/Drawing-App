@@ -1,4 +1,5 @@
 import type { CurriculumLevel, Lesson } from '../types/lesson';
+import { LEVEL_2_LESSONS, LEVEL_3_LESSONS } from './levels2And3Lessons';
 
 export const CURRICULUM_LEVELS: CurriculumLevel[] = [
   {
@@ -7,7 +8,6 @@ export const CURRICULUM_LEVELS: CurriculumLevel[] = [
     skills: 'Line control, ellipses, basic shapes, pressure',
     checkpoint: 'A page of clean lines, ellipses and boxes',
     estimate: '3–4 weeks',
-    unlocked: true,
   },
   {
     level: 2,
@@ -15,7 +15,6 @@ export const CURRICULUM_LEVELS: CurriculumLevel[] = [
     skills: 'Proportion, angles, negative space, contour',
     checkpoint: 'A still life in accurate outline',
     estimate: '6 weeks',
-    unlocked: false,
   },
   {
     level: 3,
@@ -23,7 +22,6 @@ export const CURRICULUM_LEVELS: CurriculumLevel[] = [
     skills: '1–3 point perspective, volumes, values, shading',
     checkpoint: 'A shaded interior or object study',
     estimate: '8–10 weeks',
-    unlocked: false,
   },
   {
     level: 4,
@@ -31,7 +29,6 @@ export const CURRICULUM_LEVELS: CurriculumLevel[] = [
     skills: 'Gesture, anatomy basics, head construction, hands',
     checkpoint: 'A posed figure and a head study',
     estimate: '12 weeks',
-    unlocked: false,
   },
   {
     level: 5,
@@ -39,7 +36,6 @@ export const CURRICULUM_LEVELS: CurriculumLevel[] = [
     skills: 'Track work, composition, colour, digital tools',
     checkpoint: 'A finished illustration',
     estimate: '12–16 weeks',
-    unlocked: false,
   },
   {
     level: 6,
@@ -47,7 +43,6 @@ export const CURRICULUM_LEVELS: CurriculumLevel[] = [
     skills: 'Character or client briefs, speed, critique, portfolio',
     checkpoint: 'Five portfolio pieces to a brief',
     estimate: '6 months or more',
-    unlocked: false,
   },
 ];
 
@@ -508,4 +503,11 @@ export const LEVEL_1_LESSONS: Lesson[] = [
       },
     },
   },
+];
+
+export { LEVEL_2_LESSONS, LEVEL_3_LESSONS };
+export const ALL_LESSONS: Lesson[] = [
+  ...LEVEL_1_LESSONS,
+  ...LEVEL_2_LESSONS,
+  ...LEVEL_3_LESSONS,
 ];

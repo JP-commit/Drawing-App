@@ -1,5 +1,5 @@
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
-import { LEVEL_1_LESSONS } from '../data/level1Lessons';
+import { ALL_LESSONS } from '../data/level1Lessons';
 import type { Lesson, UserProgress } from '../types/lesson';
 
 interface ProgressGalleryProps {
@@ -13,7 +13,7 @@ export function ProgressGallery({
   onBack,
   onOpenLesson,
 }: ProgressGalleryProps) {
-  const lessonMap = new Map(LEVEL_1_LESSONS.map((l) => [l.id, l]));
+  const lessonMap = new Map(ALL_LESSONS.map((l) => [l.id, l]));
 
   return (
     <div className="min-h-screen bg-[#F2F3F5] pb-12">
@@ -38,7 +38,7 @@ export function ProgressGallery({
           <div className="bg-white border border-[#181A1F]/10 rounded-xl p-4">
             <div className="text-xs text-[#525866]">Lessons passed</div>
             <div className="text-2xl font-semibold text-[#181A1F] mt-1 font-mono-num">
-              {progress.completedLessonIds.length}/{LEVEL_1_LESSONS.length}
+              {progress.completedLessonIds.length}/{ALL_LESSONS.length}
             </div>
           </div>
           <div className="bg-white border border-[#181A1F]/10 rounded-xl p-4">

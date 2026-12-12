@@ -1,5 +1,7 @@
 export type BrushTool = 'pen' | 'pencil' | 'eraser';
 
+export type StyleTrack = 'realism' | 'anime' | 'digital';
+
 export type RubricCheck =
   | 'guide-accuracy'
   | 'smoothness'
@@ -56,7 +58,6 @@ export interface CurriculumLevel {
   skills: string;
   checkpoint: string;
   estimate: string;
-  unlocked: boolean;
 }
 
 export interface StrokePoint {
@@ -87,7 +88,8 @@ export interface LessonFeedback {
   strength: string;
   fixes: string[];
   passed: boolean;
-  metrics: GeometryMetrics;
+  source?: 'geometry' | 'gemini' | 'offline-fallback';
+  metrics?: GeometryMetrics;
 }
 
 export interface AttemptRecord {
@@ -97,13 +99,24 @@ export interface AttemptRecord {
   createdAt: string;
   imageDataUrl: string;
   strokeCount: number;
+  mode: 'canvas' | 'paper';
   feedback: LessonFeedback;
+}
+
+export interface UserSettings {
+  styleTrack: StyleTrack;
+  dailyGoalMinutes: number;
 }
 
 export interface UserProgress {
   guestStarted: boolean;
+  skillCheckCompleted: boolean;
+  unlockedLevels: number[];
   completedLessonIds: string[];
   streakDays: number;
   lastPracticeDate: string | null;
+  aiReviewsToday: number;
+  aiReviewsDate: string | null;
+  settings: UserSettings;
   attempts: AttemptRecord[];
 }

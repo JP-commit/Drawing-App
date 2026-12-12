@@ -3,25 +3,43 @@ import { DrawingCanvas } from './components/DrawingCanvas';
 import { FeedbackCompare } from './components/FeedbackCompare';
 import { HomePath } from './components/HomePath';
 import { LessonDemo } from './components/LessonDemo';
+import { PaperUpload } from './components/PaperUpload';
+import { ProfileSettings } from './components/ProfileSettings';
 import { ProgressGallery } from './components/ProgressGallery';
+import { SkillCheck } from './components/SkillCheck';
 import { WelcomeScreen } from './components/WelcomeScreen';
-import { LEVEL_1_LESSONS } from './data/level1Lessons';
-import type { AttemptRecord, DrawnStroke, Lesson, UserProgress } from './types/lesson';
+import { ALL_LESSONS } from './data/level1Lessons';
+import type {
+  AttemptRecord,
+  DrawnStroke,
+  Lesson,
+  LessonFeedback,
+  UserProgress,
+  UserSettings,
+} from './types/lesson';
 import { analyzeDrawing } from './utils/geometryFeedback';
-import { loadProgress, recordAttempt, saveProgress } from './utils/storage';
+import {
+  clearAllProgress,
+  loadProgress,
+  recordAttempt,
+  saveProgress,
+} from './utils/storage';
 
 type Screen =
   | { name: 'welcome' }
   | { name: 'home' }
+  | { name: 'skillcheck' }
   | { name: 'demo'; lesson: Lesson }
   | { name: 'canvas'; lesson: Lesson; attemptNumber: number }
+  | { name: 'paper'; lesson: Lesson; attemptNumber: number }
   | {
       name: 'feedback';
       lesson: Lesson;
       currentAttempt: AttemptRecord;
       previousAttempt: AttemptRecord | null;
     }
-  | { name: 'gallery' };
+  | { name: 'gallery' }
+  | { name: 'settings' };
 
 export function App() {
   const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
@@ -52,13 +70,24 @@ export function App() {
     });
   };
 
-  const handleSubmitDrawing = (
+  const handleStartPaperUpload = (lesson: Lesson) => {
+    const existing = getAttemptsForLesson(lesson.id);
+    setScreen({
+      name: 'paper',
+      lesson,
+      attemptNumber: existing.length + 1,
+    });
+  };
+
+  const saveAndShowFeedback = (
     lesson: Lesson,
     attemptNumber: number,
-    strokes: DrawnStroke[],
+    mode: 'canvas' | 'paper',
+    strokeCount: number,
     imageDataUrl: string,
+    feedback: LessonFeedback,
+    usedAi: boolean,
   ) => {
-    const feedback = analyzeDrawing(lesson, strokes);
     const previousAttempt = getAttemptsForLesson(lesson.id)[0] ?? null;
 
     const currentAttempt: AttemptRecord = {
@@ -67,11 +96,12 @@ export function App() {
       attemptNumber,
       createdAt: new Date().toISOString(),
       imageDataUrl,
-      strokeCount: strokes.filter((s) => s.tool !== 'eraser').length,
+      strokeCount,
+      mode,
       feedback,
     };
 
-    const nextProgress = recordAttempt(progress, currentAttempt);
+    const nextProgress = recordAttempt(progress, currentAttempt, usedAi);
     setProgress(nextProgress);
     setScreen({
       name: 'feedback',
@@ -79,6 +109,51 @@ export function App() {
       currentAttempt,
       previousAttempt,
     });
+  };
+
+  const handleSubmitCanvas = (
+    lesson: Lesson,
+    attemptNumber: number,
+    strokes: DrawnStroke[],
+    imageDataUrl: string,
+  ) => {
+    const feedback = analyzeDrawing(lesson, strokes);
+    feedback.source = 'geometry';
+    saveAndShowFeedback(
+      lesson,
+      attemptNumber,
+      'canvas',
+      strokes.filter((s) => s.tool !== 'eraser').length,
+      imageDataUrl,
+      feedback,
+      false,
+    );
+  };
+
+  const handleSkillCheckComplete = (unlockedLevels: number[]) => {
+    const merged = Array.from(new Set([...progress.unlockedLevels, ...unlockedLevels])).sort(
+      (a, b) => a - b,
+    );
+    const next: UserProgress = {
+      ...progress,
+      skillCheckCompleted: true,
+      unlockedLevels: merged,
+    };
+    setProgress(next);
+    saveProgress(next);
+    setScreen({ name: 'home' });
+  };
+
+  const handleUpdateSettings = (settings: UserSettings) => {
+    const next: UserProgress = { ...progress, settings };
+    setProgress(next);
+    saveProgress(next);
+  };
+
+  const handleDeleteAllData = () => {
+    const fresh = clearAllProgress();
+    setProgress(fresh);
+    setScreen({ name: 'welcome' });
   };
 
   if (screen.name === 'welcome') {
@@ -96,6 +171,22 @@ export function App() {
         progress={progress}
         onSelectLesson={handleSelectLesson}
         onOpenGallery={() => setScreen({ name: 'gallery' })}
+        onOpenSettings={() => setScreen({ name: 'settings' })}
+        onStartSkillCheck={() => setScreen({ name: 'skillcheck' })}
+      />
+    );
+  }
+
+  if (screen.name === 'skillcheck') {
+    return (
+      <SkillCheck
+        onComplete={handleSkillCheckComplete}
+        onSkip={() => {
+          const next: UserProgress = { ...progress, skillCheckCompleted: true };
+          setProgress(next);
+          saveProgress(next);
+          setScreen({ name: 'home' });
+        }}
       />
     );
   }
@@ -106,6 +197,7 @@ export function App() {
         lesson={screen.lesson}
         onBack={() => setScreen({ name: 'home' })}
         onStartPractice={() => handleStartPractice(screen.lesson)}
+        onStartPaperUpload={() => handleStartPaperUpload(screen.lesson)}
       />
     );
   }
@@ -117,17 +209,38 @@ export function App() {
         attemptNumber={screen.attemptNumber}
         onBackToDemo={() => setScreen({ name: 'demo', lesson: screen.lesson })}
         onSubmitDrawing={(strokes, dataUrl) =>
-          handleSubmitDrawing(screen.lesson, screen.attemptNumber, strokes, dataUrl)
+          handleSubmitCanvas(screen.lesson, screen.attemptNumber, strokes, dataUrl)
+        }
+      />
+    );
+  }
+
+  if (screen.name === 'paper') {
+    return (
+      <PaperUpload
+        lesson={screen.lesson}
+        aiReviewsToday={progress.aiReviewsToday}
+        onBack={() => setScreen({ name: 'demo', lesson: screen.lesson })}
+        onSubmitPaper={(dataUrl, feedback, usedAi) =>
+          saveAndShowFeedback(
+            screen.lesson,
+            screen.attemptNumber,
+            'paper',
+            0,
+            dataUrl,
+            feedback,
+            usedAi,
+          )
         }
       />
     );
   }
 
   if (screen.name === 'feedback') {
-    const currentIdx = LEVEL_1_LESSONS.findIndex((l) => l.id === screen.lesson.id);
+    const currentIdx = ALL_LESSONS.findIndex((l) => l.id === screen.lesson.id);
     const nextLesson =
-      currentIdx >= 0 && currentIdx < LEVEL_1_LESSONS.length - 1
-        ? LEVEL_1_LESSONS[currentIdx + 1]
+      currentIdx >= 0 && currentIdx < ALL_LESSONS.length - 1
+        ? ALL_LESSONS[currentIdx + 1]
         : null;
 
     return (
@@ -136,13 +249,14 @@ export function App() {
         currentAttempt={screen.currentAttempt}
         previousAttempt={screen.previousAttempt}
         hasNextLesson={Boolean(nextLesson)}
-        onRedraw={() =>
-          setScreen({
-            name: 'canvas',
-            lesson: screen.lesson,
-            attemptNumber: screen.currentAttempt.attemptNumber + 1,
-          })
-        }
+        onRedraw={() => {
+          const nextAttempt = screen.currentAttempt.attemptNumber + 1;
+          if (screen.currentAttempt.mode === 'paper') {
+            setScreen({ name: 'paper', lesson: screen.lesson, attemptNumber: nextAttempt });
+          } else {
+            setScreen({ name: 'canvas', lesson: screen.lesson, attemptNumber: nextAttempt });
+          }
+        }}
         onNextLesson={() => {
           if (nextLesson) {
             setScreen({ name: 'demo', lesson: nextLesson });
@@ -151,6 +265,17 @@ export function App() {
           }
         }}
         onBackToPath={() => setScreen({ name: 'home' })}
+      />
+    );
+  }
+
+  if (screen.name === 'settings') {
+    return (
+      <ProfileSettings
+        progress={progress}
+        onBack={() => setScreen({ name: 'home' })}
+        onUpdateSettings={handleUpdateSettings}
+        onDeleteAllData={handleDeleteAllData}
       />
     );
   }

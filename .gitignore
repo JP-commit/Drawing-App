@@ -3,3 +3,7 @@ dist
 dist-ssr
 *.local
 .DS_Store
+.env
+android/.gradle
+android/app/build
+android/build
