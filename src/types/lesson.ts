@@ -120,3 +120,29 @@ export interface UserProgress {
   settings: UserSettings;
   attempts: AttemptRecord[];
 }
+
+export type GuideCategory =
+  | 'landscapes'
+  | 'cities'
+  | 'forests'
+  | 'buildings'
+  | 'manga'
+  | 'characters'
+  | 'animals';
+
+export interface GuidePhase {
+  stepNumber: number;
+  title: string;
+  instruction: string;
+  strokes: GuideStroke[];
+}
+
+export interface SubjectGuide {
+  id: string;
+  category: GuideCategory;
+  title: string;
+  difficulty: 'Beginner' | 'Intermediate';
+  durationMinutes: number;
+  summary: string;
+  phases: GuidePhase[];
+}

@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { DrawingCanvas } from './components/DrawingCanvas';
 import { FeedbackCompare } from './components/FeedbackCompare';
+import { GuideRecorder } from './components/GuideRecorder';
+import { GuideStudio } from './components/GuideStudio';
 import { HomePath } from './components/HomePath';
 import { LessonDemo } from './components/LessonDemo';
 import { PaperUpload } from './components/PaperUpload';
 import { ProfileSettings } from './components/ProfileSettings';
 import { ProgressGallery } from './components/ProgressGallery';
 import { SkillCheck } from './components/SkillCheck';
+import { SubjectGuides } from './components/SubjectGuides';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { ALL_LESSONS } from './data/level1Lessons';
 import type {
@@ -14,14 +17,17 @@ import type {
   DrawnStroke,
   Lesson,
   LessonFeedback,
+  SubjectGuide,
   UserProgress,
   UserSettings,
 } from './types/lesson';
 import { analyzeDrawing } from './utils/geometryFeedback';
 import {
   clearAllProgress,
+  loadCustomGuides,
   loadProgress,
   recordAttempt,
+  saveCustomGuide,
   saveProgress,
 } from './utils/storage';
 
@@ -29,6 +35,9 @@ type Screen =
   | { name: 'welcome' }
   | { name: 'home' }
   | { name: 'skillcheck' }
+  | { name: 'guides' }
+  | { name: 'guide-studio'; guide: SubjectGuide }
+  | { name: 'guide-recorder' }
   | { name: 'demo'; lesson: Lesson }
   | { name: 'canvas'; lesson: Lesson; attemptNumber: number }
   | { name: 'paper'; lesson: Lesson; attemptNumber: number }
@@ -43,6 +52,9 @@ type Screen =
 
 export function App() {
   const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
+  const [customGuides, setCustomGuides] = useState<SubjectGuide[]>(() =>
+    loadCustomGuides(),
+  );
   const [screen, setScreen] = useState<Screen>(() =>
     loadProgress().guestStarted ? { name: 'home' } : { name: 'welcome' },
   );
@@ -173,6 +185,58 @@ export function App() {
         onOpenGallery={() => setScreen({ name: 'gallery' })}
         onOpenSettings={() => setScreen({ name: 'settings' })}
         onStartSkillCheck={() => setScreen({ name: 'skillcheck' })}
+        onOpenSubjectGuides={() => setScreen({ name: 'guides' })}
+      />
+    );
+  }
+
+  if (screen.name === 'guides') {
+    return (
+      <SubjectGuides
+        customGuides={customGuides}
+        onBack={() => setScreen({ name: 'home' })}
+        onSelectGuide={(guide) => setScreen({ name: 'guide-studio', guide })}
+        onOpenRecorder={() => setScreen({ name: 'guide-recorder' })}
+      />
+    );
+  }
+
+  if (screen.name === 'guide-studio') {
+    return (
+      <GuideStudio
+        guide={screen.guide}
+        onBack={() => setScreen({ name: 'guides' })}
+        onSaveToGallery={(guide, dataUrl, strokeCount) => {
+          const attempt: AttemptRecord = {
+            id: `${guide.id}-${Date.now()}`,
+            lessonId: guide.title,
+            attemptNumber: 1,
+            createdAt: new Date().toISOString(),
+            imageDataUrl: dataUrl,
+            strokeCount,
+            mode: 'canvas',
+            feedback: {
+              strength: `Saved "${guide.title}" study to your gallery.`,
+              fixes: [],
+              passed: true,
+              source: 'geometry',
+            },
+          };
+          setProgress((p) => recordAttempt(p, attempt, false));
+        }}
+      />
+    );
+  }
+
+  if (screen.name === 'guide-recorder') {
+    return (
+      <GuideRecorder
+        onBack={() => setScreen({ name: 'guides' })}
+        onSaveGuide={(guide) => {
+          const updated = saveCustomGuide(guide);
+          setCustomGuides(updated);
+          setScreen({ name: 'guide-studio', guide });
+        }}
       />
     );
   }

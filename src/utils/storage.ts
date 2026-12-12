@@ -116,3 +116,27 @@ export function recordAttempt(
   saveProgress(next);
   return next;
 }
+
+const CUSTOM_GUIDES_KEY = 'draftline_custom_guides_v1';
+
+export function loadCustomGuides(): import('../types/lesson').SubjectGuide[] {
+  try {
+    const raw = localStorage.getItem(CUSTOM_GUIDES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomGuide(guide: import('../types/lesson').SubjectGuide): import('../types/lesson').SubjectGuide[] {
+  const existing = loadCustomGuides().filter((g) => g.id !== guide.id);
+  const next = [guide, ...existing];
+  try {
+    localStorage.setItem(CUSTOM_GUIDES_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore
+  }
+  return next;
+}

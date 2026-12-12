@@ -24,6 +24,7 @@ interface HomePathProps {
   onOpenGallery: () => void;
   onOpenSettings: () => void;
   onStartSkillCheck: () => void;
+  onOpenSubjectGuides: () => void;
 }
 
 const LEVEL_GROUPS: Record<number, Lesson[]> = {
@@ -38,6 +39,7 @@ export function HomePath({
   onOpenGallery,
   onOpenSettings,
   onStartSkillCheck,
+  onOpenSubjectGuides,
 }: HomePathProps) {
   const highestUnlocked = Math.max(...progress.unlockedLevels, 1);
   const [selectedLevel, setSelectedLevel] = useState<number>(highestUnlocked);
@@ -78,6 +80,13 @@ export function HomePath({
               <Flame className="w-3.5 h-3.5 text-[#D97706]" />
               <span>{progress.streakDays}d</span>
             </div>
+            <button
+              type="button"
+              onClick={onOpenSubjectGuides}
+              className="px-3 py-1.5 rounded-lg border border-[#1D5BD6]/30 bg-[#EBF1FC] hover:bg-[#DCE7FA] text-xs font-medium text-[#1D5BD6] transition-colors cursor-pointer"
+            >
+              Subject guides
+            </button>
             <button
               type="button"
               onClick={onOpenGallery}
