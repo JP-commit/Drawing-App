@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Layers, Plus, Sparkles } from 'lucide-react';
+import { ArrowLeft, ImagePlus, Layers, Plus } from 'lucide-react';
 import { GUIDE_CATEGORIES, SUBJECT_GUIDES } from '../data/subjectGuides';
 import type { GuideCategory, SubjectGuide } from '../types/lesson';
 
@@ -45,7 +45,7 @@ export function SubjectGuides({
               onClick={onOpenGenerator}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#1D5BD6]/35 bg-[#EBF1FC] hover:bg-[#DCE7FA] text-[#1D5BD6] text-xs font-medium cursor-pointer transition-colors"
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <ImagePlus className="w-3.5 h-3.5" />
               <span>From picture</span>
             </button>
             <button
@@ -127,19 +127,18 @@ export function SubjectGuides({
 
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-medium text-[#1D5BD6] capitalize">
+                    <span className="text-xs font-medium text-[#1D5BD6] capitalize">
                       {guide.category} · {guide.difficulty}
                     </span>
-                    <span className="text-[11px] text-[#525866] font-mono-num inline-flex items-center gap-1">
-                      <Layers className="w-3 h-3" />
+                    <span className="text-xs text-[#525866] font-mono-num inline-flex items-center gap-1">
+                      <Layers className="w-3.5 h-3.5" />
                       {guide.phases.length} steps
                     </span>
                   </div>
-                  <div className="text-base font-semibold text-[#181A1F] mt-1 flex items-center gap-1.5">
+                  <div className="text-base font-semibold text-[#181A1F] mt-1 flex items-center gap-2">
                     <span>{guide.title}</span>
                     {isCustom && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#EBF1FC] text-[#1D5BD6] inline-flex items-center gap-0.5">
-                        <Sparkles className="w-2.5 h-2.5" />
+                      <span className="text-xs px-2 py-0.5 rounded-md bg-[#EBF1FC] text-[#1D5BD6]">
                         Custom
                       </span>
                     )}

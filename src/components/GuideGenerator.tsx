@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Check, ImagePlus, Sparkles } from 'lucide-react';
+import { ArrowLeft, Check, ImagePlus, Layers } from 'lucide-react';
 import { GUIDE_CATEGORIES } from '../data/subjectGuides';
 import type { GuideCategory, SubjectGuide } from '../types/lesson';
 
@@ -132,7 +132,7 @@ export function GuideGenerator({ onBack, onSaveGuide }: GuideGeneratorProps) {
                 onClick={handleGenerate}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1D5BD6] hover:bg-[#1648B0] disabled:opacity-60 text-white text-sm font-medium cursor-pointer"
               >
-                <Sparkles className="w-4 h-4" />
+                <Layers className="w-4 h-4" />
                 <span>{loading ? 'Analyzing picture…' : 'Generate steps'}</span>
               </button>
             )}

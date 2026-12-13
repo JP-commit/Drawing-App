@@ -216,7 +216,7 @@ export function DrawingCanvas({
     <div className="min-h-screen bg-[#F2F3F5] flex flex-col">
       {/* Top header */}
       <header className="bg-white border-b border-[#181A1F]/8 shrink-0">
-        <div className="max-w-5xl mx-auto px-4 h-13 flex items-center justify-between gap-3">
+        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={onBackToDemo}
@@ -310,8 +310,8 @@ export function DrawingCanvas({
           </div>
 
           {/* Guide opacity */}
-          <div className="flex flex-col gap-1 min-w-[110px] md:min-w-0">
-            <div className="flex items-center justify-between text-[11px] text-[#525866] px-0.5">
+          <div className="flex flex-col gap-1 min-w-28 md:min-w-0">
+            <div className="flex items-center justify-between text-xs text-[#525866] px-0.5">
               <span className="inline-flex items-center gap-1">
                 <Eye className="w-3 h-3" />
                 <span>Guide</span>
