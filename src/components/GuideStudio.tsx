@@ -45,6 +45,7 @@ export function GuideStudio({ guide, onBack, onSaveToGallery }: GuideStudioProps
   const [playKey, setPlayKey] = useState(0);
   const [savedNotice, setSavedNotice] = useState(false);
   const [showReference, setShowReference] = useState(true);
+  const [overlayRef, setOverlayRef] = useState(false);
 
   // Canvas state
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -255,18 +256,32 @@ export function GuideStudio({ guide, onBack, onSaveToGallery }: GuideStudioProps
               </button>
             )}
             {guide.referenceImageUrl && (
-              <button
-                type="button"
-                onClick={() => setShowReference((v) => !v)}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium cursor-pointer ${
-                  showReference
-                    ? 'bg-[#EBF1FC] border-[#1D5BD6]/35 text-[#1D5BD6]'
-                    : 'bg-white border-[#181A1F]/12 text-[#525866]'
-                }`}
-              >
-                <Eye className="w-3.5 h-3.5" />
-                <span>Ref</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => setShowReference((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium cursor-pointer ${
+                    showReference
+                      ? 'bg-[#EBF1FC] border-[#1D5BD6]/35 text-[#1D5BD6]'
+                      : 'bg-white border-[#181A1F]/12 text-[#525866]'
+                  }`}
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>Ref</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOverlayRef((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium cursor-pointer ${
+                    overlayRef
+                      ? 'bg-[#181A1F] border-[#181A1F] text-white'
+                      : 'bg-white border-[#181A1F]/12 text-[#525866]'
+                  }`}
+                  title="Show faint reference photo under guide strokes"
+                >
+                  <span>Underlay</span>
+                </button>
+              </>
             )}
           </div>
         </div>
@@ -293,8 +308,15 @@ export function GuideStudio({ guide, onBack, onSaveToGallery }: GuideStudioProps
 
         {mode === 'watch' ? (
           <div className="bg-white border border-[#181A1F]/10 rounded-2xl p-3 sm:p-5">
-            <div className="aspect-[4/3] w-full max-w-3xl mx-auto rounded-xl bg-[#FAFBFD] border border-[#181A1F]/8 overflow-hidden">
-              <svg key={playKey} viewBox="0 0 400 300" className="w-full h-full">
+            <div className="relative aspect-[4/3] w-full max-w-3xl mx-auto rounded-xl bg-[#FAFBFD] border border-[#181A1F]/8 overflow-hidden">
+              {guide.referenceImageUrl && overlayRef && (
+                <img
+                  src={guide.referenceImageUrl}
+                  alt=""
+                  className="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none select-none"
+                />
+              )}
+              <svg key={playKey} viewBox="0 0 400 300" className="relative w-full h-full">
                 {guide.phases.map((phase, idx) => {
                   if (idx > activePhaseIdx) return null;
                   const isCurrent = idx === activePhaseIdx;
@@ -433,27 +455,35 @@ export function GuideStudio({ guide, onBack, onSaveToGallery }: GuideStudioProps
                 />
 
                 {guideOpacity > 0 && (
-                  <svg
-                    viewBox="0 0 400 300"
+                  <div
                     className="absolute inset-0 w-full h-full pointer-events-none select-none"
                     style={{ opacity: guideOpacity / 100 }}
                   >
-                    {guide.phases.map((phase, idx) => {
-                      if (idx > activePhaseIdx) return null;
-                      const isCurrent = idx === activePhaseIdx;
-                      return phase.strokes.map((s) => (
-                        <path
-                          key={`${phase.stepNumber}-${s.order}`}
-                          d={s.d}
-                          fill="none"
-                          stroke={isCurrent ? '#1D5BD6' : '#9CA3AF'}
-                          strokeWidth={isCurrent ? 2.2 : 1.5}
-                          strokeDasharray={isCurrent ? '6 4' : undefined}
-                          strokeLinecap="round"
-                        />
-                      ));
-                    })}
-                  </svg>
+                    {guide.referenceImageUrl && overlayRef && (
+                      <img
+                        src={guide.referenceImageUrl}
+                        alt=""
+                        className="absolute inset-0 w-full h-full object-cover opacity-30"
+                      />
+                    )}
+                    <svg viewBox="0 0 400 300" className="relative w-full h-full">
+                      {guide.phases.map((phase, idx) => {
+                        if (idx > activePhaseIdx) return null;
+                        const isCurrent = idx === activePhaseIdx;
+                        return phase.strokes.map((s) => (
+                          <path
+                            key={`${phase.stepNumber}-${s.order}`}
+                            d={s.d}
+                            fill="none"
+                            stroke={isCurrent ? '#1D5BD6' : '#9CA3AF'}
+                            strokeWidth={isCurrent ? 2.2 : 1.5}
+                            strokeDasharray={isCurrent ? '6 4' : undefined}
+                            strokeLinecap="round"
+                          />
+                        ));
+                      })}
+                    </svg>
+                  </div>
                 )}
               </div>
             </div>
