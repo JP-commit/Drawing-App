@@ -44,6 +44,7 @@ export function GuideStudio({ guide, onBack, onSaveToGallery }: GuideStudioProps
   const [activePhaseIdx, setActivePhaseIdx] = useState(0);
   const [playKey, setPlayKey] = useState(0);
   const [savedNotice, setSavedNotice] = useState(false);
+  const [showReference, setShowReference] = useState(true);
 
   // Canvas state
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -253,8 +254,42 @@ export function GuideStudio({ guide, onBack, onSaveToGallery }: GuideStudioProps
                 <span>Replay</span>
               </button>
             )}
+            {guide.referenceImageUrl && (
+              <button
+                type="button"
+                onClick={() => setShowReference((v) => !v)}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium cursor-pointer ${
+                  showReference
+                    ? 'bg-[#EBF1FC] border-[#1D5BD6]/35 text-[#1D5BD6]'
+                    : 'bg-white border-[#181A1F]/12 text-[#525866]'
+                }`}
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span>Ref</span>
+              </button>
+            )}
           </div>
         </div>
+
+        {guide.referenceImageUrl && showReference && (
+          <div className="bg-white border border-[#181A1F]/10 rounded-2xl p-3 flex items-center gap-4">
+            <div className="w-32 sm:w-40 aspect-[4/3] rounded-lg overflow-hidden border border-[#181A1F]/8 bg-[#FAFBFD] shrink-0">
+              <img
+                src={guide.referenceImageUrl}
+                alt={`${guide.title} reference`}
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-medium text-[#525866]">
+                Target illustration · {guide.title}
+              </div>
+              <p className="text-xs text-[#8A909E] mt-1">
+                Use this finished study as your visual target while tracing each construction and detail phase below.
+              </p>
+            </div>
+          </div>
+        )}
 
         {mode === 'watch' ? (
           <div className="bg-white border border-[#181A1F]/10 rounded-2xl p-3 sm:p-5">

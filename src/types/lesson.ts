@@ -144,5 +144,6 @@ export interface SubjectGuide {
   difficulty: 'Beginner' | 'Intermediate';
   durationMinutes: number;
   summary: string;
+  referenceImageUrl?: string;
   phases: GuidePhase[];
 }

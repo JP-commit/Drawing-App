@@ -19,6 +19,7 @@ export const SUBJECT_GUIDES: SubjectGuide[] = [
     difficulty: 'Beginner',
     durationMinutes: 15,
     summary: 'Build depth with overlapping mountain ridges, a foreshortened river, and distant pines.',
+    referenceImageUrl: '/guides/landscape-valley.jpg',
     phases: [
       {
         stepNumber: 1,
@@ -66,6 +67,7 @@ export const SUBJECT_GUIDES: SubjectGuide[] = [
     difficulty: 'Intermediate',
     durationMinutes: 20,
     summary: 'Construct a lively city corner using eye-level horizon and converging building planes.',
+    referenceImageUrl: '/guides/city-street.jpg',
     phases: [
       {
         stepNumber: 1,
@@ -114,6 +116,7 @@ export const SUBJECT_GUIDES: SubjectGuide[] = [
     difficulty: 'Beginner',
     durationMinutes: 15,
     summary: 'Create a deep forest by varying trunk thickness, spacing, and ground overlaps.',
+    referenceImageUrl: '/guides/forest-woods.jpg',
     phases: [
       {
         stepNumber: 1,
@@ -161,6 +164,7 @@ export const SUBJECT_GUIDES: SubjectGuide[] = [
     difficulty: 'Beginner',
     durationMinutes: 16,
     summary: 'Construct a cozy cottage from a simple 3D box, pitched roof, and timber details.',
+    referenceImageUrl: '/guides/building-cottage.jpg',
     phases: [
       {
         stepNumber: 1,
@@ -209,6 +213,7 @@ export const SUBJECT_GUIDES: SubjectGuide[] = [
     difficulty: 'Intermediate',
     durationMinutes: 18,
     summary: 'Construct stylized anime/manga head proportions with clean Loomis-inspired guidelines.',
+    referenceImageUrl: '/guides/manga-face.jpg',
     phases: [
       {
         stepNumber: 1,
@@ -257,6 +262,7 @@ export const SUBJECT_GUIDES: SubjectGuide[] = [
     difficulty: 'Intermediate',
     durationMinutes: 20,
     summary: 'Capture gesture first with a line of action, then layer torso, limbs, and a flowing cloak.',
+    referenceImageUrl: '/guides/character-adventurer.jpg',
     phases: [
       {
         stepNumber: 1,
@@ -303,6 +309,7 @@ export const SUBJECT_GUIDES: SubjectGuide[] = [
     difficulty: 'Beginner',
     durationMinutes: 15,
     summary: 'Simplify animal anatomy into a head circle, chest oval, and sweeping tail.',
+    referenceImageUrl: '/guides/animal-fox.jpg',
     phases: [
       {
         stepNumber: 1,

@@ -105,24 +105,33 @@ export function SubjectGuides({
                 onClick={() => onSelectGuide(guide)}
                 className="bg-white border border-[#181A1F]/10 hover:border-[#1D5BD6]/40 rounded-2xl p-4 text-left flex flex-col gap-3 transition-colors cursor-pointer"
               >
-                {/* Mini SVG preview of final drawing */}
+                {/* Reference artwork or SVG preview */}
                 <div className="aspect-[4/3] w-full rounded-xl bg-[#FAFBFD] border border-[#181A1F]/8 overflow-hidden flex items-center justify-center">
-                  <svg viewBox="0 0 400 300" className="w-full h-full">
-                    {guide.phases.map((phase, pIdx) =>
-                      phase.strokes.map((s) => (
-                        <path
-                          key={`${phase.stepNumber}-${s.order}`}
-                          d={s.d}
-                          fill="none"
-                          stroke={pIdx === 0 ? '#9CA3AF' : '#181A1F'}
-                          strokeWidth={pIdx === 0 ? 1.5 : 2.2}
-                          strokeDasharray={pIdx === 0 ? '4 4' : undefined}
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      )),
-                    )}
-                  </svg>
+                  {guide.referenceImageUrl ? (
+                    <img
+                      src={guide.referenceImageUrl}
+                      alt={guide.title}
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <svg viewBox="0 0 400 300" className="w-full h-full">
+                      {guide.phases.map((phase, pIdx) =>
+                        phase.strokes.map((s) => (
+                          <path
+                            key={`${phase.stepNumber}-${s.order}`}
+                            d={s.d}
+                            fill="none"
+                            stroke={pIdx === 0 ? '#9CA3AF' : '#181A1F'}
+                            strokeWidth={pIdx === 0 ? 1.5 : 2.2}
+                            strokeDasharray={pIdx === 0 ? '4 4' : undefined}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        )),
+                      )}
+                    </svg>
+                  )}
                 </div>
 
                 <div>
