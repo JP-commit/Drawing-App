@@ -5,6 +5,7 @@ import {
   Compass,
   Flame,
   Flag,
+  Layers,
   Lock,
   Play,
   Settings,
@@ -153,6 +154,31 @@ export function HomePath({
             </button>
           </section>
         )}
+
+        {/* Guided Studios (outside regular lessons) */}
+        <section className="bg-white border border-[#1D5BD6]/25 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#EBF1FC] text-[#1D5BD6] flex items-center justify-center shrink-0">
+              <Layers className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-sm font-semibold text-[#181A1F]">
+                Step-by-step subject guides
+              </div>
+              <div className="text-xs text-[#525866]">
+                Landscapes, cities, forests, buildings, manga, characters, animals — or generate a guide from any picture.
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenSubjectGuides}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#EBF1FC] hover:bg-[#DCE7FA] text-xs font-medium text-[#1D5BD6] shrink-0 cursor-pointer transition-colors"
+          >
+            <span>Browse guides</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </section>
 
         {/* Level selector tabs (Levels 1-3) */}
         <section>
